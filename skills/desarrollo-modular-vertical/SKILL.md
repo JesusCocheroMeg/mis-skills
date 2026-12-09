@@ -38,7 +38,11 @@ Global (una vez por proyecto, junto a `docs/modules/`):
   funcionalidad, nunca los cuidados: lo entregado crece hacia el alcance final sin reescribirse.
 - **Pruebas desde el día 1.** La primera vertical del proyecto deja el framework de pruebas
   instalado y el CI ejecutándolas. Desde ahí toda función nace con su prueba (TDD en F). «Las
-  pruebas las agregamos después» no existe.
+  pruebas las agregamos después» no existe. Si el proyecto tiene pantallas **web**, la vertical
+  que entrega la primera pantalla instala también las de punta a punta en el navegador (E2E, se
+  recomienda Playwright): humo de cada pantalla y una prueba por flujo principal. En un proyecto
+  que ya existe, la cobertura inicial se acuerda en la DoD y el plan, no se impone en el siguiente
+  PR. Detalle en `references/proyecto.md` › Pruebas de punta a punta.
 - **Stack definido antes del primer módulo**, en `plataforma.md`, con el porqué de cada pieza.
   Cambiar una pieza es una decisión del usuario, no algo que se cuela en una vertical.
 - **Despliegue solo por CI/CD.** Nada llega a un ambiente con un deploy a mano. Si todavía no hay
