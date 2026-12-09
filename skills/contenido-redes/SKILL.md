@@ -73,6 +73,9 @@ Las fuentes tienen trabajo de empresas y clientes. Antes de que un caso pase a g
 
 ## 3. Escribir el guion
 
+**Orden de trabajo:** 1) texto de lo que se explica (prosa, sin personajes), 2) guion técnico (skill
+`guion-tecnico`), 3) boceto en video. Jesús aprueba cada paso antes del siguiente.
+
 Lee `references/ganchos-y-guiones.md` antes de escribir el primero de la conversación. Estructura
 de un video corto (30–60 s, unas 80–150 palabras):
 
@@ -115,7 +118,10 @@ frase no se entiende al oído, se reescribe.
 ## 4. Revisar antes de entregar
 
 - [ ] El gancho funciona sin contexto previo y no promete algo que el video no da.
-- [ ] Hay un caso real con fuente; nada inventado.
+- [ ] Hay un caso real con fuente; nada inventado. Dice qué hizo Jesús de verdad (propuso, construyó, vio).
+- [ ] **Pasó la validación técnica** (skill `revision-tecnica`): cada definición se contrastó con una
+      fuente oficial, sin absolutos falsos («siempre», «nunca», «solo»), y el resultado quedó anotado
+      en el archivo. Obligatorio para todo guion, aunque Jesús no lo pida.
 - [ ] Pasa la revisión de privacidad de la sección 2.
 - [ ] Una sola idea; nada sobra para la duración elegida.
 - [ ] El cierre no vende servicios (salvo decisión en contra).
