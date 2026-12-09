@@ -45,12 +45,50 @@ archivos; nada se inventa.
 9. Stack: lenguaje, framework, base de datos, nube, IA si aplica. Para cada pieza, el porqué en
    una línea, contrastado con el alcance global (que escale hasta donde se quiere llegar sin
    rehacerse). Si ya hay código, se documenta lo que hay y solo se pregunta lo que falta.
-10. Pruebas: framework de unitarias y de punta a punta, y cobertura mínima si se quiere una.
+10. Pruebas: framework de unitarias y de punta a punta, y cobertura mínima si se quiere una. Si
+    hay pantallas web, recomendá **Playwright** para punta a punta (ver «Pruebas de punta a punta»).
 11. CI/CD: ¿qué ambientes habrá (desarrollo, pruebas, producción)? ¿Qué dispara cada despliegue
     (merge a `main`, etiqueta, aprobación manual en el pipeline)? ¿Cómo se revierte?
 12. Métricas de uso: ¿con qué herramienta? (proponé una que respete el cambio de proveedor y los
     datos personales). Eventos base: usuarios activos por día/semana, inicio de sesión y uso de
     cada función. ¿Quién mira el tablero y cada cuánto?
+
+### Pruebas de punta a punta (E2E)
+
+Las unitarias prueban una función suelta; las de punta a punta en el navegador abren la app y
+recorren un flujo como lo haría una persona. Atrapan lo que las unitarias no ven: una pantalla que
+no carga, un botón que no hace nada, un permiso que no bloquea.
+
+- **Cuándo:** todo proyecto con pantallas web, desde la vertical que entrega la primera pantalla
+  (si las primeras verticales son solo backend, se instala ahí y no antes). Sin pantallas web no
+  hay E2E de navegador, pero puede haber otra de punta a punta: una CLI se prueba ejecutando el
+  binario y revisando su salida; una API, llamándola de afuera contra una base real.
+- **Herramienta recomendada: Playwright Test** (Apache 2.0, de Microsoft). Chromium, Firefox y
+  WebKit con el mismo código; antes de cada acción espera a que el elemento esté listo y las
+  aserciones se reintentan solas, lo que reduce las pruebas que fallan «a veces»; reparte la suite
+  en workers y en máquinas del CI sin servicio externo. Alternativa: Cypress (Chromium y Firefox,
+  WebKit experimental; su paralelo entre máquinas pasa por Cypress Cloud, con plan gratis y cuota).
+- **Qué se prueba, en este orden:**
+  1. **Humo:** una prueba por pantalla, con el rol y los datos que la pueden abrir. Comprueba algo
+     propio de esa pantalla (su título o su contenido principal, no un título que comparten todas,
+     para no dar por buena una redirección al login o una pantalla vacía) y falla si hay
+     excepciones de la página (`pageerror`) o errores de consola (`console` de tipo `error`).
+  2. **Permisos:** las pantallas que un rol no puede abrir lo bloquean.
+  3. **Flujos principales:** los que, si se rompen, paran el negocio (entrar, crear lo principal,
+     aprobar, exportar). Pocos y completos; el detalle de cada regla va en unitarias.
+- **Cómo se monta (Playwright Test):** carpeta `e2e/` junto a la app y un puerto propio, para no
+  chocar con la app que el usuario tiene corriendo. `webServer` en la configuración levanta la app
+  y espera a que responda su URL: en local, el servidor de desarrollo; en el CI, un paso previo
+  compila y `webServer` **sirve** ese build (un comando que solo compila y termina no sirve). Se
+  activan `trace`, `screenshot` y `video` al fallar (vienen apagados por defecto) y un job aparte
+  del CI sube el informe cuando algo falla. Los elementos se buscan por rol y nombre (`getByRole`),
+  como los lee un lector de pantalla, no por clases CSS: así un cambio de diseño no rompe las
+  pruebas. Con otra herramienta, se aplica la misma idea con sus equivalentes.
+- **Regla:** cada pantalla nueva entra en la prueba de humo, y se ajusta cuando cambia lo que esa
+  prueba verifica. Todo cambio o regresión visible en un flujo principal tiene una prueba que lo
+  cubre en el mismo PR (casilla de la DoD); si una prueba existente ya lo cubre, basta citarla.
+- **La IA también la usa** para comprobar en el navegador lo que construyó antes de decir que
+  terminó.
 
 Al terminar: los tres archivos escritos, y una **propuesta** (no instalada) de automatización:
 plantilla de PR con las casillas por tipo, checks de CI (pruebas, tipos, lint, commits) y reglas
@@ -78,7 +116,8 @@ aprobación.
 
 ## Pruebas
 
-- Unitarias: <framework> · Punta a punta: <framework> · Cobertura mínima: <n % o «no se exige»>
+- Unitarias: <framework> · Punta a punta: <framework, p. ej. Playwright> · Cobertura mínima: <n % o «no se exige»>
+- Punta a punta: carpeta <e2e/>, puerto <n>, comando <…>; humo de todas las pantallas + flujos principales (o «No aplica: sin pantallas web» y cuál otra prueba de punta a punta hay)
 - Se ejecutan en el CI en cada PR; un PR con pruebas en rojo no se fusiona.
 
 ## Despliegue (CI/CD)
@@ -163,6 +202,7 @@ comprobar las condiciones del ajuste trivial, el PR no es trivial: es un arreglo
 | Cuidados del alcance global respetados | ✓ | ✓ | ✓ | ✓ |
 | Seguridad: entradas validadas, permisos en el servidor, sin secretos en el código o los logs | | ✓ | ✓ | ✓ |
 | Prueba de permisos y de aislamiento de datos | | | si toca datos | si toca datos o permisos |
+| Prueba de punta a punta: pantalla nueva en la de humo; cambio o regresión visible en un flujo principal, cubierto por una prueba nueva o una existente citada | | si el error se veía en un flujo principal | si agrega una pantalla o cambia un flujo principal | si agrega una pantalla o cambia un flujo principal |
 | Evento de uso emitido y registrado en `plataforma.md` | | | ✓ | si agrega una función |
 | Se despliega por el pipeline, sin pasos a mano | | | | si toca infraestructura |
 | Migración aditiva y reversible | | | | si hay migración |

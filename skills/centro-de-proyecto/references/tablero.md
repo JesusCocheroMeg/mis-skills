@@ -17,6 +17,7 @@ en el arranque, no sincronices nada y no lo crees por tu cuenta.
 | Inicio | mensaje del día de Claude, cifras (abiertas, prioridad, notas por pasar, hechas), «Lo más importante» (prioridad, en curso, bloqueado; hasta 5) y nota rápida |
 | Proyecto | resumen (qué es, enlaces, cifras clave, para qué, para quién, estado) y **accesos rápidos**: una tarjeta por sección («Qué tiene» —como mapa por zonas con filtro de prioridad si las piezas traen `zona`—, «Recorrido», «Quién lo usa», «Con qué se conecta», «Siempre se cumple», «Falta decidir», cada sección de la galería como «Logos» o «Plantillas», «Lo que viene», «Decisiones clave», «Cómo se trabaja») que abre esa sección sola, con botones para saltar entre secciones |
 | Tareas | tareas por grupo con avance y filtros; se marcan como hechas ahí mismo |
+| Módulo (opcional) | solo si `proyecto/info.modulo` existe: una pestaña propia del proyecto (p. ej. «Videos») con los `elementos` por grupo y etapa, filtros por grupo, el detalle desplegable (idea o guion) y video reproducible si el elemento lo trae |
 | Notas | notas rápidas, con filtro «Por pasar» y la respuesta de Claude debajo si la hay |
 | Chat | Claude responde en vivo (capacidad `sample`) con la ficha, tareas y notas como contexto; puede crear tareas, cambiar su estado y guardar notas o encargos. No ve el repo |
 
@@ -33,8 +34,9 @@ documentos que ya existen, y la página debe aguantar campos ausentes.
 | `proyecto/info` | `nombre`, `subtitulo` (debajo del nombre en el menú), `fase`, `resumen`, `queEs`, `paraQue`, `paraQuien`, `fuente`, `enlaces [{label, url}]`, `piezas [{nombre, que, estado: listo\|en-curso\|falta, url?}]`, `proximos [texto]`, `decisiones [{id, texto}]`, `stack [texto]`, `comoSeTrabaja [texto]`, `reglasChat [texto]` (reglas propias del proyecto para el chat), `sugeridas [texto]` (preguntas de arranque del chat), `actualizado` (ISO). **Opcionales para el mapa del producto** (la vista Proyecto los muestra solo si existen): `piezas[].zona` (columna), `piezas[].prioridad` (id), `piezas[].detalle` (se ve al tocar), `piezas[].ref` (p. ej. REQ); `zonas [{nombre, sub}]` (orden y subtítulo de columnas); `prioridades [{id, label, nota}]` (orden de los filtros y leyenda; la primera es la más urgente); `datos [{label, valor}]` (cifras clave arriba de la ficha); `recorrido [{etapa, titulo, que}]`; `usuarios [{nombre, puntos [texto]}]`; `conexiones [{tipo, nombre, que}]`; `reglas [{id, texto}]` (lo que siempre se cumple); `bloqueos [{id, texto}]` (lo que falta decidir) |
 | `proyecto/hoy` | `mensaje`, `actualizado`. Lo reescribe Claude en cada sincronización |
 | `tareas/<id-legible>` | `titulo`, `grupo`, `estado: pendiente\|en curso\|bloqueado\|hecho`, `prioridad`, `orden`, `nota?`, `origen?` (`chat`), `cambioTablero?` (ISO; lo pone la página o el chat al cambiar algo) |
+| `elementos/<id>` | Solo con `proyecto/info.modulo` = `{nombre, titulo?, sub?, grupos [{id, label, nota?}], etapas [{id, label, grupo}]}` (las etapas van en orden; el último grupo se pinta como «hecho»). Campos: `titulo`, `etapa`, `gancho?`, `resumen?`, `chips? [texto]`, `detalle?` (texto largo, p. ej. el guion), `detalleTitulo?`, `fuente?` (archivo del centro), `orden?`, `video? {id, url}` (asset subido con `Artifact` → `asset: true`; requiere declarar `assets`), `imagen? {src}`. Sin rutas ni nombres de clientes en `detalle` |
 | `notas/<id>` | `texto`, `creada`, `procesada`, `origen: tablero\|chat`, `tipo?: nota\|encargo`, `destino?`, `respuestaClaude?` |
-| `galeria/<id>` | `seccion` (título del bloque, p. ej. «Logos»), `titulo`, `nota?`, `estado?: listo\|en-curso\|en-revision\|falta`, `tipo?: logo`, `orden`, `imagenes [{src, fondo?: oscuro\|claro, alt?}]` con `src` como data URI. Se muestra en la vista Proyecto, debajo de «Qué tiene». Nunca datos personales en las imágenes: muestras con datos de ejemplo |
+| `galeria/<id>` | `seccion` (título del bloque, p. ej. «Logos»), `titulo`, `nota?`, `estado?: listo\|en-curso\|en-revision\|falta\|elegido\|propuesta\|descartado`, `audios? [{src, label?}]` (reproductores de audio en la tarjeta; `src` es un asset subido con `Artifact` → `asset: true`, p. ej. las voces de un personaje), `emoji?` (se muestra si no hay imagen), `tipo?: logo`, `orden`, `imagenes [{src, fondo?: oscuro\|claro, alt?}]` con `src` como data URI. Se muestra en la vista Proyecto, debajo de «Qué tiene». Si hay más de una sección, aparece también «Todo a la vista»: todas las secciones apiladas en una sola página. Las secciones salen en el orden del `orden` más bajo de cada una (usa rangos: 1–9, 10–19…). Nunca datos personales en las imágenes: muestras con datos de ejemplo |
 | `chat/<id>` | `de: jesus\|claude`, `texto`, `en`, `acciones? [texto]`, `leidoPorSesion` |
 
 Un **encargo** es trabajo que el chat no pudo hacer porque toca el repo; lo hace la sesión.
@@ -75,6 +77,7 @@ Antes de dar por creado o sincronizado un tablero, revisá que estén al día:
 | `proyecto/info.reglasChat` | reglas nuevas que el chat deba respetar |
 | `galeria` | imágenes nuevas o cambiadas (logos, plantillas, capturas), con `estado` |
 | `tareas` | nuevas, cerradas o cambiadas en el centro; recordatorios con fecha en la `nota` |
+| `elementos` (si hay módulo) | un elemento por pieza del centro (p. ej. cada idea y guion) con su etapa al día; video nuevo editado → subirlo como asset y enlazarlo |
 | `proyecto/hoy` | qué cambió y qué conviene hacer hoy |
 
 ### Imágenes de la galería
@@ -106,7 +109,8 @@ que no, no vuelvas a ofrecerlo.
    reemplazá `{{TITULO}}` por un nombre de dos a cuatro palabras (`Centro <proyecto>`).
    No cambies nada más del archivo: lo propio del proyecto va en los datos.
 4. **Publicar:** con el tool `Artifact` (siguiendo sus reglas para un artefacto nuevo), el archivo
-   anterior, `capabilities: {db: {}, sample: {}}` e `icon: "board"`.
+   anterior, `capabilities: {db: {}, sample: {}}` e `icon: "board"`. Si el módulo va a mostrar
+   videos, agregá `assets: {}` (al republicar con capacidades nuevas, pasá el conjunto completo).
 5. **Cargar datos:** un solo `ArtifactData` → `batch` con `proyecto/info`, `proyecto/hoy`, las
    tareas y la `galeria` (con `file_path` por documento cuando lleva imágenes). Ids legibles para
    las tareas (`correo-dns`, `web-cv`). Luego un `list` de `tareas` y de `galeria` para confirmar

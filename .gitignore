@@ -3,3 +3,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# editor-video (EDIT IA PRO): licencia de pago, no se puede redistribuir. Solo local.
+skills/editor-video/

@@ -15,9 +15,12 @@ o las fechas faltan, así que nada se da por hecho sin leerlo de vuelta.
    (si inicia hoy, cierra mañana). Si la tarea es de días atrás, toma el día de inicio de la bitácora,
    del commit o pregúntalo; no uses la fecha de hoy por defecto.
 2. **Responsable:** Jesús (el dueño de la API key), salvo que él diga otra persona.
-3. **Tiempo:** lo dice Jesús (p. ej. «ponle 30 min»). Si no lo dijo, **pregunta**; no lo inventes.
+3. **Tiempo:** lo decide Jesús (p. ej. «ponle 30 min»). Si no lo dijo, **no lo dejes vacío ni lo
+   inventes**: propón una estimación por tarea en una tabla y regístrala cuando él la acepte o corrija.
    La fecha del registro es el día de inicio de la tarea.
 4. **Al cerrar:** estado del grupo `completed` (en la mayoría de proyectos se llama «Done»).
+5. **Tareas padre en curso:** el fin es el de su subtarea abierta más tardía, nunca una fecha ya
+   vencida. No se crean tareas para material de apoyo personal (presentaciones para entender algo).
 
 ## Por qué hay un script
 
